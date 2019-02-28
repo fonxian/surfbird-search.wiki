@@ -214,3 +214,10 @@ Analyzer
 
 ## 搜索核心类
 
+- IndexSearcher
+- Term
+- Query
+- TermQuery
+- TopDocs
+
+
