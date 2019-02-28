@@ -203,5 +203,14 @@ public class SearchTest {
 - Document
 - Field
 
+IndexWriter
+负责创建新索引，或打开已有索引。
+
+Directory
+描述索引存放位置
+
+Analyzer
+从被索引文本文件中提取语汇单元，并剔除无用信息。
+
 ## 搜索核心类
 
