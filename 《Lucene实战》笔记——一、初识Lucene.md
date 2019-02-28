@@ -194,3 +194,14 @@ public class SearchTest {
 }
 
 ```
+
+## 索引核心类
+
+- IndexWriter
+- Directory
+- Analyzer
+- Document
+- Field
+
+## 搜索核心类
+
