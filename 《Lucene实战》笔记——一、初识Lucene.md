@@ -58,6 +58,10 @@ import java.nio.file.Paths;
 
 public class IndexTest {
 
+    //索引写入对象
+    private IndexWriter writer;
+
+
     public static void main(String[] args) throws Exception {
 
         String rootPath = "/searchengine/surfbird-search";
@@ -78,13 +82,17 @@ public class IndexTest {
                 + (end - start) + " milliseconds");
     }
 
-    private IndexWriter writer;
+    
 
     public IndexTest(String indexDir) throws IOException {
+        //FS file system文件系统，指定文档索引存储目录
         Directory dir = FSDirectory.open(Paths.get(indexDir));
-        Analyzer analyzer = new StandardAnalyzer(); //标准分词器，会自动去掉空格啊，is a the等单词
-        IndexWriterConfig config = new IndexWriterConfig(analyzer); //将标准分词器配到写索引的配置中
-        writer = new IndexWriter(dir, config); //实例化写索引对象
+        //标准分词器，会自动去掉空格啊，is a the等单词,如果是中文，会单字分词
+        Analyzer analyzer = new StandardAnalyzer();
+        //将标准分词器配到写索引的配置中
+        IndexWriterConfig config = new IndexWriterConfig(analyzer); 
+        //实例化索引写入对象，
+        writer = new IndexWriter(dir, config); 
     }
 
     public void close() throws IOException {
@@ -123,6 +131,7 @@ public class IndexTest {
         doc.add(new Field("contents", new FileReader(f)));      //7 索引文件内容
         doc.add(new Field("filename", f.getName(),              //8 索引文件名
                 Field.Store.YES, Field.Index.NOT_ANALYZED));//8
+        //Store是否存储
         doc.add(new Field("fullpath", f.getCanonicalPath(),     //9 索引文件完整路径
                 Field.Store.YES, Field.Index.NOT_ANALYZED));//9
         return doc;
