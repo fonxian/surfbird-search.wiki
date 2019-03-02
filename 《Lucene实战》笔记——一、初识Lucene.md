@@ -117,7 +117,9 @@ public class IndexTest {
     }
 
     protected Document getDocument(File f) throws Exception {
+        //文档对象
         Document doc = new Document();
+        //向文档中添加域（域名，域值）
         doc.add(new Field("contents", new FileReader(f)));      //7 索引文件内容
         doc.add(new Field("filename", f.getName(),              //8 索引文件名
                 Field.Store.YES, Field.Index.NOT_ANALYZED));//8
