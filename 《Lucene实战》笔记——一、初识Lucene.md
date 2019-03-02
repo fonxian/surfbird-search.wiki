@@ -39,7 +39,7 @@
 
 ## 建立索引
 
-```
+```java
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.index.IndexWriter;
@@ -148,7 +148,7 @@ public class IndexTest {
 
 ## 搜索索引
 
-```
+```java
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.document.Document;
