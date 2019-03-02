@@ -4,3 +4,7 @@
 # 索引过程
 
 ![image.png](https://upload-images.jianshu.io/upload_images/13585252-ab5c433a895aa8ed.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+# 查看索引
+
+使用Luke，Luke的版本要和Lucene的版本保持一致。否则，打不开。
