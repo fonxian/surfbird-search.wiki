@@ -16,3 +16,5 @@ Welcome to the surfbird-search wiki!
 - 引入分布式
 - 简单推荐功能
 - 接入广告管理
+- 热搜词统计与展示
+
