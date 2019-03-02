@@ -8,3 +8,5 @@
 # 查看索引
 
 使用Luke，Luke的版本要和Lucene的版本保持一致。否则，打不开。例如我的Lucene版本为5.3.0，则我要找支持5.3.0的Luke。
+
+![image.png](https://upload-images.jianshu.io/upload_images/13585252-e90c7485af250a7a.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
