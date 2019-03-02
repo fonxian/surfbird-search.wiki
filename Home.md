@@ -18,3 +18,7 @@ Welcome to the surfbird-search wiki!
 - 接入广告管理
 - 热搜词统计与展示
 
+三期计划
+
+- 搜索提示
+
