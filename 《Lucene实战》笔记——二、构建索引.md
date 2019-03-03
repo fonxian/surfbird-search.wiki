@@ -53,7 +53,9 @@ public class FieldType implements IndexableFieldType {
   public FieldType(FieldType ref) {
     //是否存储
     this.stored = ref.stored();
-    //是否分词，分词是为了索引，索引是为了搜索
+    //是否分词，分词是为了索引，索引是为了搜索。
+    //需要分词的，标题，内容
+    //通常不需要分词的，例如ID不需要分词，身份证号码，手机号码
     this.tokenized = ref.tokenized();
     this.storeTermVectors = ref.storeTermVectors();
     this.storeTermVectorOffsets = ref.storeTermVectorOffsets();
