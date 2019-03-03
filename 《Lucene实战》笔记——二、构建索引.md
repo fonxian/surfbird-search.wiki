@@ -51,7 +51,7 @@ public class FieldType implements IndexableFieldType {
    * Create a new mutable FieldType with all of the properties from <code>ref</code>
    */
   public FieldType(FieldType ref) {
-    //是否存储
+    //是否存储，存储会开销磁盘空间，但查询速度快。
     this.stored = ref.stored();
     //是否分词，分词是为了索引，索引是为了搜索。
     //需要分词的，标题，内容
@@ -62,6 +62,9 @@ public class FieldType implements IndexableFieldType {
     this.storeTermVectorPositions = ref.storeTermVectorPositions();
     this.storeTermVectorPayloads = ref.storeTermVectorPayloads();
     this.omitNorms = ref.omitNorms();
+    //是否需要索引
+    //需要索引：文件标题，文章内容，ID，身份证号码
+    //不需要索引：文件地址
     this.indexOptions = ref.indexOptions();
     this.numericType = ref.numericType();
     this.numericPrecisionStep = ref.numericPrecisionStep();
