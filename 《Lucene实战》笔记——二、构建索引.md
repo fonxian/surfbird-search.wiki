@@ -53,7 +53,7 @@ public class FieldType implements IndexableFieldType {
   public FieldType(FieldType ref) {
     //是否存储
     this.stored = ref.stored();
-    //是否分词
+    //是否分词，分词是为了索引，索引是为了搜索
     this.tokenized = ref.tokenized();
     this.storeTermVectors = ref.storeTermVectors();
     this.storeTermVectorOffsets = ref.storeTermVectorOffsets();
