@@ -12,3 +12,66 @@
 ![image.png](https://upload-images.jianshu.io/upload_images/13585252-e90c7485af250a7a.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 ![image.png](https://upload-images.jianshu.io/upload_images/13585252-e5c83bd57390f1cd.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+
+# 域
+
+```java
+
+public class FieldType implements IndexableFieldType {
+
+  /** Data type of the numeric value
+   * @since 3.2
+   */
+  public enum NumericType {
+    /** 32-bit integer numeric type */
+    INT, 
+    /** 64-bit long numeric type */
+    LONG, 
+    /** 32-bit float numeric type */
+    FLOAT, 
+    /** 64-bit double numeric type */
+    DOUBLE
+  }
+
+  private boolean stored;
+  private boolean tokenized = true;
+  private boolean storeTermVectors;
+  private boolean storeTermVectorOffsets;
+  private boolean storeTermVectorPositions;
+  private boolean storeTermVectorPayloads;
+  private boolean omitNorms;
+  private IndexOptions indexOptions = IndexOptions.NONE;
+  private NumericType numericType;
+  private boolean frozen;
+  private int numericPrecisionStep = NumericUtils.PRECISION_STEP_DEFAULT;
+  private DocValuesType docValuesType = DocValuesType.NONE;
+
+  /**
+   * Create a new mutable FieldType with all of the properties from <code>ref</code>
+   */
+  public FieldType(FieldType ref) {
+    //是否存储
+    this.stored = ref.stored();
+    //是否分词
+    this.tokenized = ref.tokenized();
+    this.storeTermVectors = ref.storeTermVectors();
+    this.storeTermVectorOffsets = ref.storeTermVectorOffsets();
+    this.storeTermVectorPositions = ref.storeTermVectorPositions();
+    this.storeTermVectorPayloads = ref.storeTermVectorPayloads();
+    this.omitNorms = ref.omitNorms();
+    this.indexOptions = ref.indexOptions();
+    this.numericType = ref.numericType();
+    this.numericPrecisionStep = ref.numericPrecisionStep();
+    this.docValuesType = ref.docValuesType();
+    // Do not copy frozen!
+  }
+  
+  /**
+   * Create a new FieldType with default properties.
+   */
+  public FieldType() {
+  }
+
+
+```
