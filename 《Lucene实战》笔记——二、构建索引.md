@@ -80,3 +80,17 @@ public class FieldType implements IndexableFieldType {
 
 
 ```
+
+索引域的类型
+```java
+public final class FloatField extends Field {}
+
+public final class TextField extends Field {}
+
+public final class LongField extends Field {}
+
+public final class IntField extends Field {}
+
+public final class DoubleField extends Field {}
+
+```
