@@ -95,7 +95,7 @@ public final class IntField extends Field {}
 
 public final class DoubleField extends Field {}
 
-不索引，不分析，但存储。
+不索引，不分析，但存储。用于重载，支持多种类型。
 public final class StoredField extends Field {}
 
 //字符串类型，索引，不分析
