@@ -85,12 +85,20 @@ public class FieldType implements IndexableFieldType {
 ```java
 public final class FloatField extends Field {}
 
+//分析，索引
 public final class TextField extends Field {}
 
+//Long类型，分析，索引，例如价格区间查找
 public final class LongField extends Field {}
 
 public final class IntField extends Field {}
 
 public final class DoubleField extends Field {}
+
+不索引，不分析，但存储。
+public final class StoredField extends Field {}
+
+//字符串类型，索引，不分析
+public final class StringField extends Field {}
 
 ```
