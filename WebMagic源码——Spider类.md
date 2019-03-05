@@ -273,6 +273,7 @@ public class Spider implements Runnable, Task {
         }
         //用户自定义的PageProcessor对象，覆写process方法
         pageProcessor.process(page);
+        //提取和添加请求任务
         extractAndAddRequests(page, spawnUrl);
         if (!page.getResultItems().isSkip()) {
             for (Pipeline pipeline : pipelines) {
