@@ -32,19 +32,23 @@
  * @since 0.1.0
  */
 public class Spider implements Runnable, Task {
-
+    
+    //下载类
     protected Downloader downloader;
 
     protected List<Pipeline> pipelines = new ArrayList<Pipeline>();
 
+    //页面处理类
     protected PageProcessor pageProcessor;
 
+    //开始请求列表
     protected List<Request> startRequests;
 
     protected Site site;
 
     protected String uuid;
-
+    
+    //请求任务队列
     protected Scheduler scheduler = new QueueScheduler();
 
     protected Logger logger = LoggerFactory.getLogger(getClass());
@@ -54,7 +58,8 @@ public class Spider implements Runnable, Task {
     protected ExecutorService executorService;
 
     protected int threadNum = 1;
-
+    
+    //爬虫运行状态，Init(0), Running(1), Stopped(2)
     protected AtomicInteger stat = new AtomicInteger(STAT_INIT);
 
     protected boolean exitWhenComplete = true;
@@ -116,42 +121,6 @@ public class Spider implements Runnable, Task {
         return this;
     }
 
-    /**
-     * Set startUrls of Spider.<br>
-     * Prior to startUrls of Site.
-     *
-     * @param startRequests startRequests
-     * @return this
-     */
-    public Spider startRequest(List<Request> startRequests) {
-        checkIfRunning();
-        this.startRequests = startRequests;
-        return this;
-    }
-
-    /**
-     * Set an uuid for spider.<br>
-     * Default uuid is domain of site.<br>
-     *
-     * @param uuid uuid
-     * @return this
-     */
-    public Spider setUUID(String uuid) {
-        this.uuid = uuid;
-        return this;
-    }
-
-    /**
-     * set scheduler for Spider
-     *
-     * @param scheduler scheduler
-     * @return this
-     * @Deprecated
-     * @see #setScheduler(us.codecraft.webmagic.scheduler.Scheduler)
-     */
-    public Spider scheduler(Scheduler scheduler) {
-        return setScheduler(scheduler);
-    }
 
     /**
      * set scheduler for Spider
@@ -174,95 +143,20 @@ public class Spider implements Runnable, Task {
         return this;
     }
 
-    /**
-     * add a pipeline for Spider
-     *
-     * @param pipeline pipeline
-     * @return this
-     * @see #addPipeline(us.codecraft.webmagic.pipeline.Pipeline)
-     * @deprecated
-     */
-    public Spider pipeline(Pipeline pipeline) {
-        return addPipeline(pipeline);
-    }
-
-    /**
-     * add a pipeline for Spider
-     *
-     * @param pipeline pipeline
-     * @return this
-     * @see Pipeline
-     * @since 0.2.1
-     */
-    public Spider addPipeline(Pipeline pipeline) {
-        checkIfRunning();
-        this.pipelines.add(pipeline);
-        return this;
-    }
-
-    /**
-     * set pipelines for Spider
-     *
-     * @param pipelines pipelines
-     * @return this
-     * @see Pipeline
-     * @since 0.4.1
-     */
-    public Spider setPipelines(List<Pipeline> pipelines) {
-        checkIfRunning();
-        this.pipelines = pipelines;
-        return this;
-    }
-
-    /**
-     * clear the pipelines set
-     *
-     * @return this
-     */
-    public Spider clearPipeline() {
-        pipelines = new ArrayList<Pipeline>();
-        return this;
-    }
-
-
-
-
-
-    protected void initComponent() {
-        if (downloader == null) {
-            this.downloader = new HttpClientDownloader();
-        }
-        if (pipelines.isEmpty()) {
-            pipelines.add(new ConsolePipeline());
-        }
-        downloader.setThread(threadNum);
-        if (threadPool == null || threadPool.isShutdown()) {
-            if (executorService != null && !executorService.isShutdown()) {
-                threadPool = new CountableThreadPool(threadNum, executorService);
-            } else {
-                threadPool = new CountableThreadPool(threadNum);
-            }
-        }
-        if (startRequests != null) {
-            for (Request request : startRequests) {
-                scheduler.push(request, this);
-            }
-            startRequests.clear();
-        }
-        startTime = new Date();
-    }
-
     @Override
     public void run() {
         checkRunningStat();
         //初始化下载器downloader = HttpClientDownloader
         //初始化pipelines = ConsolePipeline
         //将初始请求推导任务队列scheduler中
+        //初始化线程池=CountableThreadPool
         initComponent();
+        //UUID，若设置，则返回UUID，若域名不为空，则返回域名，否则生成UUID
         logger.info("Spider " + getUUID() + " started!");
         while (!Thread.currentThread().isInterrupted() && stat.get() == STAT_RUNNING) {
             Request request = scheduler.poll(this);
             if (request == null) {
+                //当任务结束且线程池中没有线程
                 if (threadPool.getThreadAlive() == 0 && exitWhenComplete) {
                     break;
                 }
@@ -400,12 +294,6 @@ public class Spider implements Runnable, Task {
         }
     }
 
-    public void runAsync() {
-        Thread thread = new Thread(this);
-        thread.setDaemon(false);
-        thread.start();
-    }
-
     /**
      * Add urls to crawl. <br>
      *
@@ -492,7 +380,8 @@ public class Spider implements Runnable, Task {
             newUrlLock.unlock();
         }
     }
-
+    
+    //启动爬虫线程
     public void start() {
         runAsync();
     }
@@ -568,54 +457,7 @@ public class Spider implements Runnable, Task {
         return pageCount.get();
     }
 
-    /**
-     * Get running status by spider.
-     *
-     * @return running status
-     * @see Status
-     * @since 0.4.1
-     */
-    public Status getStatus() {
-        return Status.fromValue(stat.get());
-    }
 
-
-    public enum Status {
-        Init(0), Running(1), Stopped(2);
-
-        private Status(int value) {
-            this.value = value;
-        }
-
-        private int value;
-
-        int getValue() {
-            return value;
-        }
-
-        public static Status fromValue(int value) {
-            for (Status status : Status.values()) {
-                if (status.getValue() == value) {
-                    return status;
-                }
-            }
-            //default value
-            return Init;
-        }
-    }
-
-    /**
-     * Get thread count which is running
-     *
-     * @return thread count which is running
-     * @since 0.4.1
-     */
-    public int getThreadAlive() {
-        if (threadPool == null) {
-            return 0;
-        }
-        return threadPool.getThreadAlive();
-    }
 
     /**
      * Whether add urls extracted to download.<br>
@@ -631,27 +473,10 @@ public class Spider implements Runnable, Task {
         return this;
     }
 
-    @Override
-    public String getUUID() {
-        if (uuid != null) {
-            return uuid;
-        }
-        if (site != null) {
-            return site.getDomain();
-        }
-        uuid = UUID.randomUUID().toString();
-        return uuid;
-    }
-
     public Spider setExecutorService(ExecutorService executorService) {
         checkIfRunning();
         this.executorService = executorService;
         return this;
-    }
-
-    @Override
-    public Site getSite() {
-        return site;
     }
 
     public List<SpiderListener> getSpiderListeners() {
@@ -663,13 +488,7 @@ public class Spider implements Runnable, Task {
         return this;
     }
 
-    public Date getStartTime() {
-        return startTime;
-    }
 
-    public Scheduler getScheduler() {
-        return scheduler;
-    }
 
     /**
      * Set wait time when no url is polled.<br><br>
