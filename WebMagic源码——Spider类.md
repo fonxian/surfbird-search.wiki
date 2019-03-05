@@ -1,34 +1,5 @@
 ```java
 
-package us.codecraft.webmagic;
-
-import com.google.common.collect.Lists;
-import org.apache.commons.collections.CollectionUtils;
-import org.apache.http.HttpHost;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import us.codecraft.webmagic.downloader.Downloader;
-import us.codecraft.webmagic.downloader.HttpClientDownloader;
-import us.codecraft.webmagic.pipeline.CollectorPipeline;
-import us.codecraft.webmagic.pipeline.ConsolePipeline;
-import us.codecraft.webmagic.pipeline.Pipeline;
-import us.codecraft.webmagic.pipeline.ResultItemsCollectorPipeline;
-import us.codecraft.webmagic.processor.PageProcessor;
-import us.codecraft.webmagic.scheduler.QueueScheduler;
-import us.codecraft.webmagic.scheduler.Scheduler;
-import us.codecraft.webmagic.thread.CountableThreadPool;
-import us.codecraft.webmagic.utils.UrlUtils;
-
-import java.io.Closeable;
-import java.io.IOException;
-import java.util.*;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.Condition;
-import java.util.concurrent.locks.ReentrantLock;
-
 /**
  * Entrance of a crawler.<br>
  * A spider contains four modules: Downloader, Scheduler, PageProcessor and
@@ -253,30 +224,9 @@ public class Spider implements Runnable, Task {
         return this;
     }
 
-    /**
-     * set the downloader of spider
-     *
-     * @param downloader downloader
-     * @return this
-     * @see #setDownloader(us.codecraft.webmagic.downloader.Downloader)
-     * @deprecated
-     */
-    public Spider downloader(Downloader downloader) {
-        return setDownloader(downloader);
-    }
 
-    /**
-     * set the downloader of spider
-     *
-     * @param downloader downloader
-     * @return this
-     * @see Downloader
-     */
-    public Spider setDownloader(Downloader downloader) {
-        checkIfRunning();
-        this.downloader = downloader;
-        return this;
-    }
+
+
 
     protected void initComponent() {
         if (downloader == null) {
@@ -305,6 +255,9 @@ public class Spider implements Runnable, Task {
     @Override
     public void run() {
         checkRunningStat();
+        //初始化下载器downloader = HttpClientDownloader
+        //初始化pipelines = ConsolePipeline
+        //将初始请求推导任务队列scheduler中
         initComponent();
         logger.info("Spider " + getUUID() + " started!");
         while (!Thread.currentThread().isInterrupted() && stat.get() == STAT_RUNNING) {
@@ -321,6 +274,7 @@ public class Spider implements Runnable, Task {
                     @Override
                     public void run() {
                         try {
+                            //处理请求
                             processRequest(requestFinal);
                             onSuccess(requestFinal);
                         } catch (Exception e) {
@@ -406,8 +360,11 @@ public class Spider implements Runnable, Task {
             }
         }
     }
-
+    
+    //处理请求
     protected void processRequest(Request request) {
+        //下载页面，默认的下载器为HttpClientDownloader
+        //在initComponent()方法中初始化，获取到Page对象
         Page page = downloader.download(request, this);
         if (page == null) {
             sleep(site.getRetrySleepTime());
@@ -420,6 +377,7 @@ public class Spider implements Runnable, Task {
             sleep(site.getRetrySleepTime());
             return;
         }
+        //用户自定义的PageProcessor对象，覆写process方法
         pageProcessor.process(page);
         extractAndAddRequests(page, spawnUrl);
         if (!page.getResultItems().isSkip()) {
@@ -431,33 +389,14 @@ public class Spider implements Runnable, Task {
         request.putExtra(Request.STATUS_CODE, page.getStatusCode());
         sleep(site.getSleepTime());
     }
-
-    protected void sleep(int time) {
-        try {
-            Thread.sleep(time);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-    }
-
+    
+    //提取和添加请求任务
     protected void extractAndAddRequests(Page page, boolean spawnUrl) {
         if (spawnUrl && CollectionUtils.isNotEmpty(page.getTargetRequests())) {
             for (Request request : page.getTargetRequests()) {
+                //将请求对象加到scheduler任务队列中
                 addRequest(request);
             }
-        }
-    }
-
-    private void addRequest(Request request) {
-        if (site.getDomain() == null && request != null && request.getUrl() != null) {
-            site.setDomain(UrlUtils.getDomain(request.getUrl()));
-        }
-        scheduler.push(request, this);
-    }
-
-    protected void checkIfRunning() {
-        if (stat.get() == STAT_RUNNING) {
-            throw new IllegalStateException("Spider is already running!");
         }
     }
 
@@ -573,6 +512,7 @@ public class Spider implements Runnable, Task {
      * @return this
      */
     public Spider thread(int threadNum) {
+        //检查是否是运行状态STAT_RUNNING，若是则抛出IllegalStateException异常
         checkIfRunning();
         this.threadNum = threadNum;
         if (threadNum <= 0) {
