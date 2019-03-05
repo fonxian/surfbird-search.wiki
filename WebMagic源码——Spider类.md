@@ -154,6 +154,7 @@ public class Spider implements Runnable, Task {
         //UUID，若设置，则返回UUID，若域名不为空，则返回域名，否则生成UUID
         logger.info("Spider " + getUUID() + " started!");
         while (!Thread.currentThread().isInterrupted() && stat.get() == STAT_RUNNING) {
+            //从任务队列scheduler中poll一个任务
             Request request = scheduler.poll(this);
             if (request == null) {
                 //当任务结束且线程池中没有线程
